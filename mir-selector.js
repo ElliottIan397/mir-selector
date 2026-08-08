@@ -17,6 +17,74 @@
     const REPORT_BASE_URL =
         "https://www.digitolservices.com/";
 
+// ----------------------------------------------------
+// Load Tom Select dependency
+// Keeps MIR Selector self-contained so the Digitol
+// template only needs to load mir-selector.js.
+// ----------------------------------------------------
+function loadTomSelect() {
+
+    const TOM_SELECT_CSS =
+        "https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css";
+
+    const TOM_SELECT_JS =
+        "https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js";
+
+    return new Promise((resolve, reject) => {
+
+        // Load Tom Select CSS if it is not already present.
+        if (!document.querySelector(`link[href="${TOM_SELECT_CSS}"]`)) {
+
+            const link = document.createElement("link");
+
+            link.rel = "stylesheet";
+            link.href = TOM_SELECT_CSS;
+
+            document.head.appendChild(link);
+        }
+
+        // If Tom Select is already loaded, continue immediately.
+        if (typeof window.TomSelect !== "undefined") {
+            resolve();
+            return;
+        }
+
+        // If another instance of this loader already added the script,
+        // wait for that script instead of adding it again.
+        const existingScript =
+            document.querySelector(`script[src="${TOM_SELECT_JS}"]`);
+
+        if (existingScript) {
+
+            existingScript.addEventListener("load", resolve, { once: true });
+
+            existingScript.addEventListener(
+                "error",
+                () => reject(new Error("Unable to load Tom Select.")),
+                { once: true }
+            );
+
+            return;
+        }
+
+        // Load Tom Select JavaScript.
+        const script = document.createElement("script");
+
+        script.src = TOM_SELECT_JS;
+        script.async = true;
+
+        script.onload = () => {
+            resolve();
+        };
+
+        script.onerror = () => {
+            reject(new Error("Unable to load Tom Select."));
+        };
+
+        document.head.appendChild(script);
+    });
+}
+    
     const stateNames = {
         AL: "Alabama",
         AK: "Alaska",
@@ -947,5 +1015,12 @@ return ts;
         loadStates();
     }
 
-    initialize();
+    loadTomSelect()
+        .then(() => {
+            initialize();
+        })
+        .catch(error => {
+            console.error("MIR Selector initialization failed:", error);
+        });
+
 })();
