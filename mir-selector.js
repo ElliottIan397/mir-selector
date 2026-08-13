@@ -17,74 +17,145 @@
     const REPORT_BASE_URL =
         "https://www.digitolservices.com/";
 
-// ----------------------------------------------------
-// Load Tom Select dependency
-// Keeps MIR Selector self-contained so the Digitol
-// template only needs to load mir-selector.js.
-// ----------------------------------------------------
-function loadTomSelect() {
+    // ----------------------------------------------------
+    // Load Tom Select dependency
+    // Keeps MIR Selector self-contained so the Digitol
+    // template only needs to load mir-selector.js.
+    // ----------------------------------------------------
+    function loadTomSelect() {
 
-    const TOM_SELECT_CSS =
-        "https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css";
+        const TOM_SELECT_CSS =
+            "https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css";
 
-    const TOM_SELECT_JS =
-        "https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js";
+        const TOM_SELECT_JS =
+            "https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js";
 
-    return new Promise((resolve, reject) => {
+        return new Promise((resolve, reject) => {
 
-        // Load Tom Select CSS if it is not already present.
-        if (!document.querySelector(`link[href="${TOM_SELECT_CSS}"]`)) {
+            // Load Tom Select CSS if it is not already present.
+            if (!document.querySelector(`link[href="${TOM_SELECT_CSS}"]`)) {
 
-            const link = document.createElement("link");
+                const link = document.createElement("link");
 
-            link.rel = "stylesheet";
-            link.href = TOM_SELECT_CSS;
+                link.rel = "stylesheet";
+                link.href = TOM_SELECT_CSS;
 
-            document.head.appendChild(link);
-        }
+                document.head.appendChild(link);
+            }
 
-        // If Tom Select is already loaded, continue immediately.
-        if (typeof window.TomSelect !== "undefined") {
-            resolve();
+            // If Tom Select is already loaded, continue immediately.
+            if (typeof window.TomSelect !== "undefined") {
+                resolve();
+                return;
+            }
+
+            // If another instance of this loader already added the script,
+            // wait for that script instead of adding it again.
+            const existingScript =
+                document.querySelector(`script[src="${TOM_SELECT_JS}"]`);
+
+            if (existingScript) {
+
+                existingScript.addEventListener("load", resolve, { once: true });
+
+                existingScript.addEventListener(
+                    "error",
+                    () => reject(new Error("Unable to load Tom Select.")),
+                    { once: true }
+                );
+
+                return;
+            }
+
+            // Load Tom Select JavaScript.
+            const script = document.createElement("script");
+
+            script.src = TOM_SELECT_JS;
+            script.async = true;
+
+            script.onload = () => {
+                resolve();
+            };
+
+            script.onerror = () => {
+                reject(new Error("Unable to load Tom Select."));
+            };
+
+            document.head.appendChild(script);
+        });
+    }
+
+    // ----------------------------------------------------
+    // HubSpot notification form
+    // Used only for reports that are not yet published.
+    // ----------------------------------------------------
+    function loadHubSpotForm() {
+
+        const target = document.getElementById("mir-hubspot-form");
+
+        if (!target) {
             return;
         }
 
-        // If another instance of this loader already added the script,
-        // wait for that script instead of adding it again.
+        function createForm() {
+
+            // Make sure the target still exists.
+            const currentTarget =
+                document.getElementById("mir-hubspot-form");
+
+            if (!currentTarget || !window.hbspt || !window.hbspt.forms) {
+                return;
+            }
+
+            // Prevent duplicate forms.
+            currentTarget.innerHTML = "";
+
+            window.hbspt.forms.create({
+                portalId: "885654",
+                formId: "213548ff-523a-4117-9c42-f802ea0b7a36",
+                region: "na1",
+                target: "#mir-hubspot-form"
+            });
+        }
+
+        // HubSpot library already loaded.
+        if (window.hbspt && window.hbspt.forms) {
+            createForm();
+            return;
+        }
+
+        const HUBSPOT_SCRIPT =
+            "https://js.hsforms.net/forms/embed/v2.js";
+
         const existingScript =
-            document.querySelector(`script[src="${TOM_SELECT_JS}"]`);
+            document.querySelector(`script[src="${HUBSPOT_SCRIPT}"]`);
 
+        // Script is already loading elsewhere.
         if (existingScript) {
-
-            existingScript.addEventListener("load", resolve, { once: true });
-
             existingScript.addEventListener(
-                "error",
-                () => reject(new Error("Unable to load Tom Select.")),
+                "load",
+                createForm,
                 { once: true }
             );
-
             return;
         }
 
-        // Load Tom Select JavaScript.
+        // Load HubSpot forms library.
         const script = document.createElement("script");
 
-        script.src = TOM_SELECT_JS;
-        script.async = true;
+        script.src = HUBSPOT_SCRIPT;
+        script.charset = "utf-8";
+        script.type = "text/javascript";
 
-        script.onload = () => {
-            resolve();
-        };
+        script.onload = createForm;
 
         script.onerror = () => {
-            reject(new Error("Unable to load Tom Select."));
+            console.error("Unable to load HubSpot notification form.");
         };
 
         document.head.appendChild(script);
-    });
-}
-    
+    }
+
     const stateNames = {
         AL: "Alabama",
         AK: "Alaska",
@@ -154,59 +225,59 @@ function loadTomSelect() {
         return Math.min(100, Math.max(0, numericValue * 100));
     }
 
-// ----------------------------------------------------
-// Upgrade a standard SELECT into a searchable selector
-// ----------------------------------------------------
-function enableSearchableSelect(selector) {
+    // ----------------------------------------------------
+    // Upgrade a standard SELECT into a searchable selector
+    // ----------------------------------------------------
+    function enableSearchableSelect(selector) {
 
-    const element = document.querySelector(selector);
+        const element = document.querySelector(selector);
 
-    if (!element) {
-        return null;
-    }
-
-    // Already initialized?
-    if (element.tomselect) {
-        element.tomselect.destroy();
-    }
-
-    const ts = new TomSelect(element, {
-
-        create: false,
-
-        allowEmptyOption: true,
-
-        maxOptions: 500,
-
-        closeAfterSelect: true,
-
-        openOnFocus: true,
-
-        hidePlaceholder: false,
-
-        placeholder: "",
-
-            onInitialize: function () {
-        this.control_input.placeholder = "Start typing...";
-    },
-
-    onChange: function (value) {
-        this.control_input.placeholder = value ? "" : "Start typing...";
-    },
-
-        sortField: {
-            field: "text",
-            direction: "asc"
+        if (!element) {
+            return null;
         }
 
-    });
+        // Already initialized?
+        if (element.tomselect) {
+            element.tomselect.destroy();
+        }
 
-    ts.wrapper.classList.add("digitol-search");
+        const ts = new TomSelect(element, {
 
-return ts;
+            create: false,
 
-}
-    
+            allowEmptyOption: true,
+
+            maxOptions: 500,
+
+            closeAfterSelect: true,
+
+            openOnFocus: true,
+
+            hidePlaceholder: false,
+
+            placeholder: "",
+
+            onInitialize: function () {
+                this.control_input.placeholder = "Start typing...";
+            },
+
+            onChange: function (value) {
+                this.control_input.placeholder = value ? "" : "Start typing...";
+            },
+
+            sortField: {
+                field: "text",
+                direction: "asc"
+            }
+
+        });
+
+        ts.wrapper.classList.add("digitol-search");
+
+        return ts;
+
+    }
+
     function injectStyles() {
         if (document.getElementById("mir-selector-styles")) {
             return;
@@ -738,10 +809,24 @@ return ts;
                                 ></div>
                             </div>
 
-                            <p class="mir-progress-note">
+                                <p class="mir-progress-note">
                                 The vertical marker indicates the 85% publication threshold.
-                            </p>
+                                </p>
+                                </div>
+
+                            <div class="mir-notify">
+                                <h4 class="mir-notify-title">
+                                Get notified when this report is published
+                                </h4>
+
+                                <p class="mir-notify-copy">
+                                Leave your details and we'll send you the Executive
+                                Market Intelligence Report as soon as it becomes available.
+                                </p>
+
+                            <div id="mir-hubspot-form"></div>
                         </div>
+
                     </div>
                 </div>
             </div>
@@ -809,6 +894,20 @@ return ts;
                                 The vertical marker indicates the 85% publication threshold.
                             </p>
                         </div>
+
+                        <div class="mir-notify">
+                            <h4 class="mir-notify-title">
+                                Get notified when this report is published
+                            </h4>
+
+                            <p class="mir-notify-copy">
+                                Leave your details and we'll send you the Executive
+                                Market Intelligence Report as soon as it becomes available.
+                            </p>
+
+                            <div id="mir-hubspot-form"></div>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -957,13 +1056,17 @@ return ts;
                     case "generating":
                         reportContainer.innerHTML =
                             renderGenerating(county, stateCode);
+
                         animateProgressBars();
+                        loadHubSpotForm();
                         break;
 
                     default:
                         reportContainer.innerHTML =
                             renderCrawling(county, stateCode);
+
                         animateProgressBars();
+                        loadHubSpotForm();
                         break;
                 }
             };
@@ -994,9 +1097,9 @@ return ts;
             const stateCode = stateSelect.value;
 
             // Destroy existing County Tom Select instance
-                if (countySelect.tomselect) {
-                    countySelect.tomselect.destroy();
-                }
+            if (countySelect.tomselect) {
+                countySelect.tomselect.destroy();
+            }
             countySelect.disabled = true;
             countySelect.innerHTML = `
                 <option value="">Select a state first</option>
