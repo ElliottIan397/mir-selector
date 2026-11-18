@@ -215,6 +215,17 @@
             .replace(/\b\w/g, character => character.toUpperCase());
     }
 
+    function formatCountyName(value, stateCode) {
+        const name = titleCase(String(value || "").trim());
+        if (!name) return "";
+
+        if (stateCode === "LA") {
+            return name.replace(/\s+(County|Parish)$/i, "") + " Parish";
+        }
+
+        return /\s+County$/i.test(name) ? name : name + " County";
+    }
+    
     function formatCoverage(value) {
         const numericValue = Number.parseFloat(value);
 
@@ -680,13 +691,13 @@
 
                     <div class="mir-field">
                         <label class="mir-label" for="countySelect">
-                            Select County
+                            Select County or Parish
                         </label>
 
                         <select
                             class="mir-select"
                             id="countySelect"
-                            aria-label="Select a county"
+                            aria-label="Select a county or parish"
                             disabled
                         >
                             <option value="">Loading counties...</option>
@@ -728,7 +739,7 @@
 
     function renderPublished(county, stateCode) {
         const stateName = stateNames[stateCode] || stateCode;
-        const countyName = titleCase(county.county);
+        	const countyName = formatCountyName(county.county, stateCode);
         const slug = String(county.url_slug || "").replace(/^\/+/, "");
         const reportUrl = `${REPORT_BASE_URL}${slug}`;
 
@@ -745,7 +756,7 @@
                         <p class="mir-status-copy">
                             The Executive Market Intelligence Report for
                             <span class="mir-county-name">
-                                ${countyName} County, ${stateName}
+                                	${countyName}, ${stateName}
                             </span>
                             is published and available to read.
                         </p>
@@ -768,7 +779,7 @@
 
     function renderGenerating(county, stateCode) {
         const stateName = stateNames[stateCode] || stateCode;
-        const countyName = titleCase(county.county);
+        	const countyName = formatCountyName(county.county, stateCode);
         const coverage = formatCoverage(county.coverage_pct);
 
         return `
@@ -784,7 +795,7 @@
                         <p class="mir-status-copy">
                             Research coverage for
                             <span class="mir-county-name">
-                                ${countyName} County, ${stateName}
+                                	${countyName}, ${stateName}
                             </span>
                             has exceeded the publication threshold. Editorial
                             preparation and final publication are underway.
@@ -835,7 +846,7 @@
 
     function renderCrawling(county, stateCode) {
         const stateName = stateNames[stateCode] || stateCode;
-        const countyName = titleCase(county.county);
+        	const countyName = formatCountyName(county.county, stateCode);
         const coverage = formatCoverage(county.coverage_pct);
         const hasCoverage = county.coverage_pct !== null;
 
@@ -843,14 +854,14 @@
             ? `
                 Market research for
                 <span class="mir-county-name">
-                    ${countyName} County, ${stateName}
+                    	${countyName}, ${stateName}
                 </span>
                 is currently in progress.
             `
             : `
                 Market research for
                 <span class="mir-county-name">
-                    ${countyName} County, ${stateName}
+                    	${countyName}, ${stateName}
                 </span>
                 has not yet begun.
             `;
@@ -1014,14 +1025,14 @@
             );
 
             countySelect.innerHTML = `
-                <option value="">Select a county</option>
+                <option value="">Select a county or parish</option>
             `;
 
             counties.forEach((county, index) => {
                 const option = document.createElement("option");
                 option.value = String(index);
                 option.textContent =
-                    `${titleCase(county.county)} County`;
+                    `${formatCountyName(county.county, stateCode)}`;
 
                 countySelect.appendChild(option);
             });
