@@ -844,6 +844,74 @@
         `;
     }
 
+    function renderInsufficientCompetitors(county, stateCode) {
+        const stateName = stateNames[stateCode] || stateCode;
+        const countyName = formatCountyName(county.county, stateCode);
+        const coverage = formatCoverage(county.coverage_pct);
+    
+        return `
+            <div class="mir-status mir-status--crawling">
+                <div class="mir-status-grid">
+                    <div class="mir-status-icon" aria-hidden="true">●</div>
+    
+                    <div>
+                        <h3 class="mir-status-title">
+                            Insufficient Market Data
+                        </h3>
+    
+                        <p class="mir-status-copy">
+                            Research coverage for
+                            <span class="mir-county-name">
+                                ${countyName}, ${stateName}
+                            </span>
+                            has reached the required threshold.
+                            However, insufficient local MSP competitors
+                            have been identified to produce a meaningful
+                            Market Intelligence Report.
+                        </p>
+    
+                        <div class="mir-progress-area">
+                            <div class="mir-progress-header">
+                                <span>Current market coverage</span>
+                                <span class="mir-progress-value">
+                                    ${coverage.toFixed(1)}%
+                                </span>
+                            </div>
+    
+                            <div class="mir-progress-track">
+                                <div
+                                    class="mir-progress-fill"
+                                    data-progress="${coverage}"
+                                ></div>
+                                <div
+                                    class="mir-progress-threshold"
+                                    title="80% publication threshold"
+                                ></div>
+                            </div>
+    
+                            <p class="mir-progress-note">
+                                The vertical marker indicates the 80% publication threshold.
+                            </p>
+                        </div>
+    
+                        <div class="mir-notify">
+                            <h4 class="mir-notify-title">
+                                Get notified if this report becomes available
+                            </h4>
+    
+                            <p class="mir-notify-copy">
+                                Leave your details and we'll notify you
+                                if this market qualifies for report publication.
+                            </p>
+    
+                            <div id="mir-hubspot-form"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
     function renderCrawling(county, stateCode) {
         const stateName = stateNames[stateCode] || stateCode;
         	const countyName = formatCountyName(county.county, stateCode);
@@ -878,8 +946,9 @@
 
                         <p class="mir-status-copy">
                             ${coverageMessage}
-                            Executive reports enter production once verified
-                            market coverage reaches 80%.
+                            Executive reports qualify for production once verified
+                            market coverage reaches 80% and at least three local
+                            MSP competitors have been identified.
                         </p>
 
                         <div class="mir-progress-area">
@@ -1071,7 +1140,14 @@
                         animateProgressBars();
                         loadHubSpotForm();
                         break;
-
+                    case "insufficient_competitors":
+                        reportContainer.innerHTML =
+                            renderInsufficientCompetitors(county, stateCode);
+                    
+                        animateProgressBars();
+                        loadHubSpotForm();
+                        break;
+                        
                     default:
                         reportContainer.innerHTML =
                             renderCrawling(county, stateCode);
