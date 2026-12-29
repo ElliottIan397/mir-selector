@@ -531,7 +531,7 @@
                 position: absolute;
                 top: -3px;
                 bottom: -3px;
-                left: 85%;
+                left: 80%;
                 width: 2px;
                 background: #172b4d;
                 opacity: 0.65;
@@ -816,12 +816,12 @@
                                 ></div>
                                 <div
                                     class="mir-progress-threshold"
-                                    title="85% publication threshold"
+                                    title="80% publication threshold"
                                 ></div>
                             </div>
 
                                 <p class="mir-progress-note">
-                                The vertical marker indicates the 85% publication threshold.
+                                The vertical marker indicates the 80% publication threshold.
                                 </p>
                                 </div>
 
@@ -879,7 +879,7 @@
                         <p class="mir-status-copy">
                             ${coverageMessage}
                             Executive reports enter production once verified
-                            market coverage reaches 85%.
+                            market coverage reaches 80%.
                         </p>
 
                         <div class="mir-progress-area">
@@ -897,12 +897,12 @@
                                 ></div>
                                 <div
                                     class="mir-progress-threshold"
-                                    title="85% publication threshold"
+                                    title="80% publication threshold"
                                 ></div>
                             </div>
 
                             <p class="mir-progress-note">
-                                The vertical marker indicates the 85% publication threshold.
+                                The vertical marker indicates the 80% publication threshold.
                             </p>
                         </div>
 
